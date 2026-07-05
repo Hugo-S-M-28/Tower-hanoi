@@ -2,7 +2,16 @@ import React from 'react';
 import { Settings, Play, Pause, RotateCcw, FastForward, Rewind } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 
+/**
+ * Componente ConfigPanel.
+ * Proporciona un panel interactivo lateral que permite a los estudiantes configurar el estado del juego:
+ * 1. Ajustar el número de discos (1 a 24) con advertencias pedagógicas sobre la complejidad de cómputo.
+ * 2. Ajustar el número de palos (3 a 8).
+ * 3. Seleccionar dinámicamente los palos origen y destino para el juego.
+ * 4. Controlar la reproducción de la simulación automática (iniciar, pausar, paso a paso y velocidad).
+ */
 export const ConfigPanel: React.FC = () => {
+  // Suscripción al estado y acciones del juego desde Zustand
   const {
     diskCount,
     setDiskCount,
@@ -25,6 +34,8 @@ export const ConfigPanel: React.FC = () => {
     autoMoveIndex,
   } = useGameStore();
 
+  // Controla el cambio de cantidad de discos. El valor de los inputs HTML siempre es cadena,
+  // por lo que usamos parseInt para convertirlo a número base 10.
   const handleDiskChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDiskCount(parseInt(e.target.value, 10));
   };
@@ -37,18 +48,21 @@ export const ConfigPanel: React.FC = () => {
     setSpeed(parseInt(e.target.value, 10));
   };
 
+  // Convierte un índice numérico en su carácter correspondiente (0 -> "A", 1 -> "B", etc.)
+  // usando el código de caracteres ASCII (donde 65 representa la letra "A" en mayúscula).
   const getPoleLabel = (idx: number) => {
     return String.fromCharCode(65 + idx); // A, B, C, D...
   };
 
   return (
     <div className="glass-panel p-6 flex flex-col gap-6 w-full max-w-sm">
+      {/* Título de la Sección */}
       <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-neutral-800 pb-3">
         <Settings className="w-5 h-5 text-purple-650 dark:text-purple-450" />
         <h2 className="fluent-title text-lg">Configuración</h2>
       </div>
 
-      {/* Disk Count Slider */}
+      {/* Control Deslizante (Slider) de Discos */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
           <label className="fluent-label text-sm">Discos</label>
@@ -65,6 +79,7 @@ export const ConfigPanel: React.FC = () => {
           disabled={isPlaying}
           className="w-full h-1.5 bg-zinc-200 dark:bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-purple-600 dark:accent-purple-500 disabled:opacity-50"
         />
+        {/* Advertencia matemática sobre el crecimiento exponencial en el algoritmo clásico (3 palos) */}
         {diskCount > 15 && mode === 'auto' && poleCount === 3 && (
           <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
             ⚠️ Con 3 palos, la resolución automática tardará mucho para más de 15 discos.
@@ -72,7 +87,7 @@ export const ConfigPanel: React.FC = () => {
         )}
       </div>
 
-      {/* Pole Count Slider */}
+      {/* Control Deslizante (Slider) de Palos */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
           <label className="fluent-label text-sm">Palos (Postes)</label>
@@ -91,7 +106,7 @@ export const ConfigPanel: React.FC = () => {
         />
       </div>
 
-      {/* Start Pole Selection */}
+      {/* Selección del Palo de Origen (donde comienzan los discos) */}
       <div className="flex flex-col gap-2">
         <label className="fluent-label text-sm">Palo Origen</label>
         <div className="grid grid-cols-4 gap-2">
@@ -118,7 +133,7 @@ export const ConfigPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* End Pole Selection */}
+      {/* Selección del Palo de Destino (donde deben terminar los discos) */}
       <div className="flex flex-col gap-2">
         <label className="fluent-label text-sm">Palo Destino</label>
         <div className="grid grid-cols-4 gap-2">
@@ -145,14 +160,14 @@ export const ConfigPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Autoplay Controls (Only visible in auto mode) */}
+      {/* Panel de Reproducción Automática (solo visible en modo 'auto') */}
       {mode === 'auto' && (
         <div className="flex flex-col gap-4 border-t border-zinc-200 dark:border-neutral-800 pt-4 mt-2">
-          {/* Speed slider */}
+          {/* Slider para ajustar la velocidad de los pasos */}
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-center">
               <label className="fluent-label text-xs">Intervalo de Paso</label>
-              <span className="text-xs font-mono font-bold text-cyan-650 dark:text-cyan-450">{speed} ms</span>
+              <span className="text-xs font-mono font-bold text-cyan-650 dark:text-cyan-455">{speed} ms</span>
             </div>
             <input
               type="range"
@@ -165,8 +180,9 @@ export const ConfigPanel: React.FC = () => {
             />
           </div>
 
-          {/* Autoplay buttons */}
+          {/* Botones de reproducción multimedia del resolvedor */}
           <div className="flex items-center justify-center gap-2">
+            {/* Retroceder un paso en la simulación */}
             <button
               onClick={stepBackward}
               disabled={autoMoveIndex <= 0 || isPlaying}
@@ -176,6 +192,7 @@ export const ConfigPanel: React.FC = () => {
               <Rewind className="w-4.5 h-4.5" />
             </button>
 
+            {/* Iniciar / Pausar el resolvedor automático */}
             {isPlaying ? (
               <button
                 onClick={pausePlayback}
@@ -195,6 +212,7 @@ export const ConfigPanel: React.FC = () => {
               </button>
             )}
 
+            {/* Avanzar un paso en la simulación */}
             <button
               onClick={stepForward}
               disabled={autoMoveIndex >= autoMoves.length || isPlaying}
@@ -204,6 +222,7 @@ export const ConfigPanel: React.FC = () => {
               <FastForward className="w-4.5 h-4.5" />
             </button>
 
+            {/* Reiniciar la simulación */}
             <button
               onClick={resetGame}
               className="fluent-btn p-2.5 hover:text-rose-500 dark:hover:text-rose-400 active:scale-[0.98]"
@@ -215,7 +234,7 @@ export const ConfigPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Manual Controls reset (Only visible in manual mode) */}
+      {/* Botón rápido de reiniciar en el menú lateral (solo visible en modo manual) */}
       {mode === 'manual' && (
         <div className="border-t border-zinc-200 dark:border-neutral-800 pt-4 mt-2">
           <button

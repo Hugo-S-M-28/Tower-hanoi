@@ -31,12 +31,15 @@ La interfaz de usuario ha sido rediseñada implementando los principios de **Flu
 ## 📐 Fundamento Matemático y Algoritmos
 
 ### 1. El Problema Clásico (3 Palos)
-Para una configuración clásica de 3 palos y $N$ discos, el problema se resuelve con un algoritmo recursivo de **Divide y Vencerás**. 
+
+Para una configuración clásica de 3 palos y $N$ discos, el problema se resuelve con un algoritmo recursivo de **Divide y Vencerás**.
+
 * **Complejidad de Tiempo**: $O(2^N)$
 * **Movimientos Óptimos**: $2^N - 1$
 * A medida que $N$ crece, el número de pasos se duplica exponencialmente. Por ello, para evitar colgar el navegador del estudiante, el modo automático se restringe a un máximo de 20 discos cuando se juega con 3 palos.
 
 ### 2. El Problema de Múltiples Palos (Algoritmo de Frame-Stewart)
+
 Cuando el número de palos $r$ es mayor que 3 ($r > 3$), el problema se conoce como el *Problema de Reve*. Se resuelve de manera óptima utilizando el **Algoritmo de Frame-Stewart** a través de **Programación Dinámica (DP)**.
 
 La relación de recurrencia que sigue este resolvedor es:
@@ -44,6 +47,7 @@ $$T(k, r) = \min_{1 \le i < k} \{ 2 \cdot T(i, r) + T(k - i, r - 1) \}$$
 
 **Explicación para Estudiantes:**
 Para mover $k$ discos usando $r$ palos:
+
 1. Se selecciona un número óptimo $i$ de discos (los más pequeños) y se mueven al palo auxiliar usando los $r$ palos disponibles ($T(i, r)$ movimientos).
 2. Se mueven los $k - i$ discos grandes restantes al palo destino usando $r - 1$ palos ($T(k - i, r - 1)$ movimientos), puesto que el palo auxiliar que contiene los discos pequeños queda bloqueado.
 3. Se vuelven a mover los $i$ discos pequeños del palo auxiliar al palo de destino final usando los $r$ palos ($T(i, r)$ movimientos).
@@ -78,29 +82,36 @@ La aplicación precalcula y llena esta tabla al inicio para permitir soluciones 
 Este proyecto está construido sobre Node.js utilizando **Vite** como empaquetador y **pnpm** como gestor de dependencias.
 
 ### Requisitos Previos
+
 * Node.js (versión 18 o superior)
 * pnpm instalado en tu sistema (`npm install -g pnpm`)
 
 ### Pasos para iniciar
 
 1. **Instalar Dependencias**:
+
    ```bash
    pnpm install
    ```
 
 2. **Iniciar Servidor de Desarrollo**:
+
    ```bash
    pnpm dev
    ```
+
    Abre [http://localhost:3000](http://localhost:3000) en tu navegador para ver y jugar.
 
 3. **Verificar Errores de Tipado (TypeScript)**:
+
    ```bash
    npx tsc --noEmit
    ```
 
 4. **Compilar para Producción**:
+
    ```bash
    pnpm build
    ```
+
    Esto generará el paquete compilado en la carpeta `dist/`.

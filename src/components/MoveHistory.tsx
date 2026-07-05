@@ -2,18 +2,29 @@ import React, { useState } from 'react';
 import { History, Download, ChevronDown, ChevronUp } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 
+/**
+ * Componente MoveHistory.
+ * Muestra el historial completo de movimientos en una tabla interactiva colapsable.
+ * Además, enseña a los estudiantes cómo generar y descargar dinámicamente un archivo JSON
+ * en el navegador del cliente mediante el uso de objetos Blob y URLs de objeto virtuales.
+ */
 export const MoveHistory: React.FC = () => {
   const { moves } = useGameStore();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false); // Controla el estado colapsado (abierto/cerrado) del panel.
 
+  // Helper para convertir el índice numérico del palo en una letra para el reporte del usuario.
   const getPoleLabel = (idx: number) => {
     return String.fromCharCode(65 + idx);
   };
 
+  /**
+   * Genera un archivo en formato JSON conteniendo la lista de movimientos y lo descarga automáticamente.
+   * Explicación para estudiantes de cómo funciona la descarga dinámica en JavaScript:
+   */
   const handleExportJSON = () => {
     if (moves.length === 0) return;
     
-    // Prepare data
+    // 1. Estructuramos la lista en un objeto JSON limpio y mapeado.
     const exportData = moves.map((move, index) => ({
       paso: index + 1,
       disco: move.diskId,
@@ -21,23 +32,31 @@ export const MoveHistory: React.FC = () => {
       destino: getPoleLabel(move.to),
     }));
 
+    // 2. Creamos un Blob (Binary Large Object) que contiene los datos del JSON formateado como texto plano UTF-8.
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
       type: 'application/json',
     });
     
+    // 3. Generamos una URL de objeto temporal en el navegador que apunta a este bloque de memoria.
     const url = URL.createObjectURL(blob);
+    
+    // 4. Creamos un elemento de enlace <a> invisible en la memoria del documento, configurando su atributo download.
     const link = document.createElement('a');
     link.href = url;
     link.download = `hanoi-historial-movimientos.json`;
+    
+    // 5. Insertamos el enlace en el DOM, forzamos un clic automático mediante código y luego lo removemos.
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    
+    // 6. Liberamos el objeto URL de la memoria del navegador una vez completado.
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="glass-panel overflow-hidden w-full transition-all">
-      {/* Collapsible header */}
+      {/* Botón de Encabezado Colapsable */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between p-4 hover:bg-zinc-55 dark:hover:bg-neutral-800/30 transition-colors border-b border-zinc-200 dark:border-neutral-800"
@@ -58,7 +77,7 @@ export const MoveHistory: React.FC = () => {
         </div>
       </button>
 
-      {/* Expanded history content */}
+      {/* Contenido del Historial Expandido */}
       {isOpen && (
         <div className="p-4 flex flex-col gap-4 max-h-[300px] overflow-y-auto">
           {moves.length === 0 ? (
@@ -69,6 +88,7 @@ export const MoveHistory: React.FC = () => {
             <div className="flex flex-col gap-3">
               <div className="flex justify-between items-center">
                 <span className="fluent-subtext text-xs">Detalles secuenciales del juego</span>
+                {/* Botón para descargar el JSON */}
                 <button
                   onClick={handleExportJSON}
                   className="flex items-center gap-1.5 px-3 py-1 fluent-btn text-xs transition-all shadow-sm"
@@ -78,8 +98,8 @@ export const MoveHistory: React.FC = () => {
                 </button>
               </div>
 
-              {/* Table */}
-              <div className="border border-zinc-200 dark:border-neutral-800/80 rounded-xl overflow-hidden bg-zinc-50 dark:bg-neutral-900/20">
+              {/* Tabla de movimientos */}
+              <div className="border border-zinc-200 dark:border-neutral-800/80 rounded-xl overflow-hidden bg-zinc-55 dark:bg-neutral-900/20">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-zinc-100 dark:bg-neutral-900/50 border-b border-zinc-200 dark:border-neutral-800 text-zinc-550 dark:text-neutral-400 font-bold uppercase tracking-wider">
