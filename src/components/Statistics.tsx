@@ -3,7 +3,16 @@ import { Timer, MoveUp, Award, Percent } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { getMinimumMovesCount } from '../algorithms/frameStewart';
 
+/**
+ * Componente Statistics.
+ * Muestra el estado del juego actual en tiempo real a los estudiantes:
+ * 1. Tiempo transcurrido (en modo manual).
+ * 2. Cantidad de movimientos realizados.
+ * 3. Cantidad óptima mínima teórica calculada con Frame-Stewart/clásico.
+ * 4. Porcentaje de progreso de resolución de los discos.
+ */
 export const Statistics: React.FC = () => {
+  // Suscripción al estado global
   const {
     moves,
     diskCount,
@@ -16,7 +25,10 @@ export const Statistics: React.FC = () => {
     endPole,
   } = useGameStore();
 
-  // Format time (ms to mm:ss.t)
+  /**
+   * Formatea un valor de tiempo en milisegundos a una cadena con formato: MM:SS.t (Décimas de segundo).
+   * Ayuda a los estudiantes a comprender cómo manipular cadenas y formateo básico en JS/TS.
+   */
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -29,21 +41,24 @@ export const Statistics: React.FC = () => {
   };
 
   const currentMovesCount = moves.length;
+  
+  // Obtenemos la cantidad mínima teórica de movimientos para la cantidad actual de discos y palos.
   const optimalMovesCount = getMinimumMovesCount(diskCount, poleCount);
 
-  // Calculate progress percentage
+  // Cálculo del porcentaje de progreso:
   let progressPercent = 0;
   if (mode === 'auto') {
+    // En modo automático, es el índice del movimiento actual sobre el total de movimientos de la simulación.
     progressPercent = autoMoves.length > 0 ? Math.round((autoMoveIndex / autoMoves.length) * 100) : 0;
   } else {
-    // In manual mode, we can use the count of disks on target pole
+    // En modo manual, contamos cuántos discos se han apilado correctamente en el palo de destino final.
     const disksOnTarget = poles[endPole]?.length || 0;
     progressPercent = diskCount > 0 ? Math.round((disksOnTarget / diskCount) * 100) : 0;
   }
 
   return (
     <div className="glass-panel p-5 grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
-      {/* Time Elapsed */}
+      {/* Tarjeta 1: Tiempo Transcurrido */}
       <div className="flex items-center gap-3 stat-card p-3">
         <div className="p-2 bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-lg animate-pulse-glow">
           <Timer className="w-5 h-5 animate-pulse" />
@@ -56,7 +71,7 @@ export const Statistics: React.FC = () => {
         </div>
       </div>
 
-      {/* Moves Count */}
+      {/* Tarjeta 2: Contador de Movimientos */}
       <div className="flex items-center gap-3 stat-card p-3">
         <div className="p-2 bg-purple-500/15 text-purple-600 dark:text-purple-400 rounded-lg">
           <MoveUp className="w-5 h-5" />
@@ -69,7 +84,7 @@ export const Statistics: React.FC = () => {
         </div>
       </div>
 
-      {/* Optimal Moves */}
+      {/* Tarjeta 3: Mínimo Óptimo Teórico */}
       <div className="flex items-center gap-3 stat-card p-3">
         <div className="p-2 bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 rounded-lg">
           <Award className="w-5 h-5" />
@@ -82,7 +97,7 @@ export const Statistics: React.FC = () => {
         </div>
       </div>
 
-      {/* Progress */}
+      {/* Tarjeta 4: Progreso Porcentual y Barra Visual */}
       <div className="flex items-center gap-3 stat-card p-3">
         <div className="p-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-450 rounded-lg">
           <Percent className="w-5 h-5" />
