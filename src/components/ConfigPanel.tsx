@@ -1,29 +1,22 @@
 import React from 'react';
 import { Settings, Play, Pause, RotateCcw, FastForward, Rewind } from 'lucide-react';
-import { useGameStore } from '../store/gameStore';
+import { useConfigPanelLogic } from '../hooks/useConfigPanelLogic';
 
 /**
  * Componente ConfigPanel.
- * Proporciona un panel interactivo lateral que permite a los estudiantes configurar el estado del juego:
- * 1. Ajustar el número de discos (1 a 24) con advertencias pedagógicas sobre la complejidad de cómputo.
- * 2. Ajustar el número de palos (3 a 8).
- * 3. Seleccionar dinámicamente los palos origen y destino para el juego.
- * 4. Controlar la reproducción de la simulación automática (iniciar, pausar, paso a paso y velocidad).
+ * Panel interactivo lateral que permite al usuario configurar y simular el juego.
+ * Delega la lógica de negocio a useConfigPanelLogic.
  */
 export const ConfigPanel: React.FC = () => {
-  // Suscripción al estado y acciones del juego desde Zustand
   const {
     diskCount,
-    setDiskCount,
     poleCount,
-    setPoleCount,
     startPole,
     setStartPole,
     endPole,
     setEndPole,
     mode,
     speed,
-    setSpeed,
     resetGame,
     isPlaying,
     startPlayback,
@@ -32,30 +25,14 @@ export const ConfigPanel: React.FC = () => {
     stepBackward,
     autoMoves,
     autoMoveIndex,
-  } = useGameStore();
-
-  // Controla el cambio de cantidad de discos. El valor de los inputs HTML siempre es cadena,
-  // por lo que usamos parseInt para convertirlo a número base 10.
-  const handleDiskChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDiskCount(parseInt(e.target.value, 10));
-  };
-
-  const handlePoleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPoleCount(parseInt(e.target.value, 10));
-  };
-
-  const handleSpeedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSpeed(parseInt(e.target.value, 10));
-  };
-
-  // Convierte un índice numérico en su carácter correspondiente (0 -> "A", 1 -> "B", etc.)
-  // usando el código de caracteres ASCII (donde 65 representa la letra "A" en mayúscula).
-  const getPoleLabel = (idx: number) => {
-    return String.fromCharCode(65 + idx); // A, B, C, D...
-  };
+    handleDiskChange,
+    handlePoleChange,
+    handleSpeedChange,
+    getPoleLabel,
+  } = useConfigPanelLogic();
 
   return (
-    <div className="glass-panel p-6 flex flex-col gap-6 w-full max-w-sm">
+    <div className="hanoi-config-panel">
       {/* Título de la Sección */}
       <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-neutral-800 pb-3">
         <Settings className="w-5 h-5 text-purple-650 dark:text-purple-450" />
@@ -66,7 +43,7 @@ export const ConfigPanel: React.FC = () => {
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
           <label className="fluent-label text-sm">Discos</label>
-          <span className="bg-purple-55 dark:bg-purple-950/30 border border-purple-200/50 dark:border-purple-900/30 text-purple-750 dark:text-purple-400 px-2 py-0.5 rounded-md text-xs font-bold font-mono">
+          <span className="hanoi-badge-purple">
             {diskCount}
           </span>
         </div>
@@ -77,7 +54,7 @@ export const ConfigPanel: React.FC = () => {
           value={diskCount}
           onChange={handleDiskChange}
           disabled={isPlaying}
-          className="w-full h-1.5 bg-zinc-200 dark:bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-purple-600 dark:accent-purple-500 disabled:opacity-50"
+          className="hanoi-config-slider"
         />
         {/* Advertencia matemática sobre el crecimiento exponencial en el algoritmo clásico (3 palos) */}
         {diskCount > 15 && mode === 'auto' && poleCount === 3 && (
@@ -91,7 +68,7 @@ export const ConfigPanel: React.FC = () => {
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
           <label className="fluent-label text-sm">Palos (Postes)</label>
-          <span className="bg-cyan-55 dark:bg-cyan-950/30 border border-cyan-200/50 dark:border-cyan-900/30 text-cyan-750 dark:text-cyan-400 px-2 py-0.5 rounded-md text-xs font-bold font-mono">
+          <span className="hanoi-badge-cyan">
             {poleCount}
           </span>
         </div>
@@ -102,7 +79,7 @@ export const ConfigPanel: React.FC = () => {
           value={poleCount}
           onChange={handlePoleChange}
           disabled={isPlaying}
-          className="w-full h-1.5 bg-zinc-200 dark:bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-cyan-600 dark:accent-cyan-500 disabled:opacity-50"
+          className="hanoi-config-slider"
         />
       </div>
 
@@ -118,13 +95,13 @@ export const ConfigPanel: React.FC = () => {
                 key={idx}
                 onClick={() => setStartPole(idx)}
                 disabled={disabled}
-                className={`py-1.5 rounded-lg text-xs font-bold border transition-all duration-150 ${
+                className={
                   active
-                    ? 'bg-purple-600 border-purple-500 text-white shadow-[0_2px_8px_rgba(168,85,247,0.25)]'
+                    ? 'hanoi-config-btn-active-purple'
                     : disabled
-                    ? 'opacity-30 cursor-not-allowed border-transparent bg-zinc-100 text-zinc-400 dark:bg-neutral-900/50 dark:text-neutral-600'
-                    : 'border-zinc-200 hover:bg-zinc-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-zinc-650 dark:text-neutral-400 hover:text-zinc-800 dark:hover:text-neutral-200'
-                }`}
+                    ? 'hanoi-config-btn-disabled'
+                    : 'hanoi-config-btn-normal'
+                }
               >
                 {getPoleLabel(idx)}
               </button>
@@ -145,13 +122,13 @@ export const ConfigPanel: React.FC = () => {
                 key={idx}
                 onClick={() => setEndPole(idx)}
                 disabled={disabled}
-                className={`py-1.5 rounded-lg text-xs font-bold border transition-all duration-150 ${
+                className={
                   active
-                    ? 'bg-cyan-600 border-cyan-500 text-white shadow-[0_2px_8px_rgba(6,182,212,0.25)]'
+                    ? 'hanoi-config-btn-active-cyan'
                     : disabled
-                    ? 'opacity-30 cursor-not-allowed border-transparent bg-zinc-100 text-zinc-400 dark:bg-neutral-900/50 dark:text-neutral-600'
-                    : 'border-zinc-200 hover:bg-zinc-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-zinc-650 dark:text-neutral-400 hover:text-zinc-800 dark:hover:text-neutral-200'
-                }`}
+                    ? 'hanoi-config-btn-disabled'
+                    : 'hanoi-config-btn-normal'
+                }
               >
                 {getPoleLabel(idx)}
               </button>
