@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-zinc-100 text-zinc-900 min-h-screen overflow-y-auto selection:bg-purple-500/20 transition-colors duration-300;
+    background-color: #f4f4f5 !important;
+    background-image: none !important;
+  }
+
+  body.dark,
+  html.dark body {
+    @apply bg-neutral-950 text-neutral-100 selection:bg-blue-500/20;
+    /* Pure black / deep gray background, grayscale secondary, Fluent Design */
+    background-color: #0c0c0e !important; 
+    background-image: none !important; /* No purple background, pure dark grayscale */
+  }
+
+  /* Custom scrollbar for premium Fluent look */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full hover:bg-slate-400 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors;
+  }
+}
+
+/* Fluent Acrylic Glass Panel - Windows Style */
+.glass-panel {
+  @apply bg-white/95 backdrop-blur-md border border-zinc-200/80 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-xl transition-all duration-300;
+}
+
+.dark .glass-panel {
+  @apply border-neutral-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.4)] rounded-xl;
+  background-color: rgba(26, 26, 28, 0.75) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.glass-panel-light {
+  @apply bg-zinc-100/50 backdrop-blur-sm border border-zinc-200/50 rounded-lg transition-all;
+}
+
+.dark .glass-panel-light {
+  @apply bg-neutral-900/40 backdrop-blur-sm border border-neutral-800/45 rounded-lg;
+  background-color: rgba(23, 23, 23, 0.4) !important;
+}
+
+
+
+/* Disk animation transition utilities */
+.disk-transition {
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Custom High Contrast Card and Button Classes for Claro/Oscuro compatibility */
+.stat-card {
+  @apply bg-white border border-zinc-200/80 shadow-sm rounded-xl transition-all duration-300;
+}
+
+.dark .stat-card {
+  background-color: rgba(26, 26, 28, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.controls-card {
+  @apply bg-white border border-zinc-200/80 shadow-sm rounded-2xl transition-all duration-300;
+}
+
+.dark .controls-card {
+  background-color: rgba(26, 26, 28, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.fluent-btn {
+  @apply bg-white border border-zinc-300 text-zinc-700 hover:bg-zinc-50 rounded-xl transition-all duration-150 shadow-sm font-bold text-sm;
+}
+
+.dark .fluent-btn {
+  background-color: rgba(35, 35, 40, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #e4e4e7 !important; /* zinc-200 */
+}
+
+.dark .fluent-btn:hover {
+  background-color: rgba(45, 45, 50, 0.9) !important;
+}
+
+.dark .fluent-btn:disabled {
+  background-color: rgba(26, 26, 28, 0.5) !important;
+  color: #71717a !important; /* zinc-500 */
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  opacity: 1 !important;
+}
+
+/* Custom High Contrast Texts for Claro/Oscuro compatibility */
+.fluent-title {
+  @apply text-zinc-800 font-bold transition-colors;
+}
+
+.dark .fluent-title {
+  color: #f4f4f5 !important; /* zinc-100 */
+}
+
+.fluent-label {
+  @apply text-zinc-600 font-semibold transition-colors;
+}
+
+.dark .fluent-label {
+  color: #d4d4d8 !important; /* zinc-300 */
+}
+
+.fluent-subtext {
+  @apply text-zinc-500 font-medium transition-colors;
+}
+
+.dark .fluent-subtext {
+  color: #a1a1aa !important; /* zinc-400 */
+}
+
+/* Reset Button high contrast colors */
+.reset-btn {
+  @apply bg-red-50 hover:bg-red-100 border border-red-300 text-red-700 transition-all font-bold text-sm shadow-sm rounded-xl;
+}
+
+.dark .reset-btn {
+  background-color: rgba(127, 29, 29, 0.35) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
+  color: #fca5a5 !important; /* red-300 */
+}
+
+.dark .reset-btn:hover {
+  background-color: rgba(127, 29, 29, 0.5) !important;
+}
+
+.mode-selector-container {
+  @apply flex p-1 bg-zinc-200/50 border border-zinc-300/60 rounded-xl transition-all;
+}
+
+.dark .mode-selector-container {
+  background-color: rgba(20, 20, 20, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mode-btn-active-manual {
+  @apply bg-white text-purple-600 shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-zinc-300/50;
+}
+
+.dark .mode-btn-active-manual {
+  background-color: rgba(45, 45, 50, 0.9) !important;
+  color: #c084fc !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.15) !important;
+}
+
+.mode-btn-active-auto {
+  @apply bg-white text-cyan-600 shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-zinc-300/50;
+}
+
+.dark .mode-btn-active-auto {
+  background-color: rgba(45, 45, 50, 0.9) !important;
+  color: #22d3ee !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.15) !important;
+}
